@@ -23,6 +23,16 @@ For a GitHub-capable desktop assistant, a single installation request is suffici
 
 > Install skills/echoally from https://github.com/EchoAlly/echoally-skill, connect it to my EchoAlly account and show the available tools.
 
+## Run Agent tasks
+
+Create a task in EchoAlly → Settings → Help & Support → Agent tasks. In an interactive host with native OAuth MCP, tell it: “Run the next EchoAlly Agent task.” Authorize `agent_tasks:execute` for this connection. EchoAlly stores the Markdown result under the original task.
+
+To run on a schedule, allow scheduled pickup on individual tasks in EchoAlly and create a separate host OAuth connection with `agent_tasks:scheduled_execute`. Make this connection available to the scheduled run and select the EchoAlly skill explicitly. In a test environment, set the host cadence to every **5 minutes**. Use the following workflow as the host's scheduled prompt:
+
+> Use the EchoAlly skill to run one scheduled Agent task. Use the scheduling connection and call the scheduled claim tool once per run. Stop on an empty or busy response. Return the Markdown result to the claimed task and report success only after receiving the completion receipt.
+
+Manage the schedule and pause it in the host. For local runs, keep the host and its computer running. The EchoAlly App lists tasks and results. The scheduled OAuth connection can be revoked separately from the manual connection when it has a distinct client registration.
+
 ## Update
 
 Ask your agent “Check for EchoAlly Skill updates.” The check compares the installed `VERSION` with the public version on `main`. It needs no EchoAlly credentials. In Python-enabled hosts you can also run `python3 scripts/check_update.py` from the installed skill folder.

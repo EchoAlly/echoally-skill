@@ -1,11 +1,11 @@
 interface:
   display_name: "EchoAlly"
-  short_description: "Read EchoAlly context and save notes or to-dos"
+  short_description: "Read EchoAlly context and run Agent tasks"
   default_prompt: "Use $echoally to show my recent records and open to-dos."
 dependencies:
   tools:
     - type: "mcp"
       value: "echoally"
-      description: "EchoAlly records, context, speakers, memos, and to-dos"
+      description: "EchoAlly records, context, speakers, memos, to-dos, and Agent tasks"
       transport: "streamable_http"
       url: "https://dev.ichunzhen.cn/mcp"

@@ -23,6 +23,16 @@
 
 如果 App 展示其他环境地址，请在命令中替换 URL。Claude Code 使用自定义环境时，将技能目录复制到 `~/.claude/skills/`，再用 `claude mcp add --transport http --scope user echoally <APP_MCP_URL>` 添加该环境。Codex 如需为只读授权新增待办写权限，可按需申请，例如 `codex mcp login echoally --scopes todos:read,todos:write`。
 
+## 执行 Agent 任务
+
+在 EchoAlly App 的「设置 → 帮助与支持 → Agent 任务」输入提示词创建任务。使用支持原生 MCP OAuth 的宿主，授权 `agent_tasks:execute` 后，对 Agent 说「执行下一条 EchoAlly Agent 任务」。完成后的 Markdown 结果保存在原任务详情。
+
+要让宿主定时拉取，先在 App 为要自动执行的任务打开「允许定时领取」，再为宿主创建独立的 OAuth 连接并授权 `agent_tasks:scheduled_execute`。让定时会话使用该连接并显式调用 EchoAlly Skill。测试阶段在宿主中配置**每 5 分钟**检查一次，定时指令可用：
+
+> 使用 EchoAlly Skill 执行一条定时 Agent 任务。通过定时连接调用定时领取工具，本轮只领取一次。收到空队列或忙碌回执就结束。执行完成后向原任务回传 Markdown，收到完成回执后再报告成功。
+
+在宿主设置频率或暂停计划。本地运行时需保持电脑及宿主在线。App 可以查看任务状态和结果。独立注册的定时 OAuth 连接可在 App 中单独撤销。
+
 ## 检查更新
 
 对 Agent 说「检查 EchoAlly Skill 更新」。它会比较本地 `VERSION` 和 GitHub `main` 上的公开版本号，检查时无需 EchoAlly 密钥。支持 Python 的客户端也可以在已安装的 Skill 目录执行 `python3 scripts/check_update.py`。

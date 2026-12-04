@@ -1,6 +1,6 @@
 {
   "name": "echoally",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Recall EchoAlly records and context, save memos or to-dos, and run Agent tasks.",
   "author": {"name": "EchoAlly"},
   "mcpServers": {

@@ -31,7 +31,7 @@ For an interactive run, authorize `agent_tasks:execute` and say “Run the next 
 
 > Use the EchoAlly skill to claim a batch on the scheduled connection. Choose a batch size the host can execute in parallel. Stop when the scheduled queue is empty or busy. Submit each Markdown result to the task and attempt that produced it.
 
-Pause the plan from the scheduled host. A task assigned to a disconnected host stays pending until that host is available or you change its assignment in the App.
+When an action needs confirmation, open the task in the App and approve or reject the specific action. The same Agent picks up the original task again and returns the result there. Pause the plan from the scheduled host. A task assigned to a disconnected host stays pending until that host is available or you change its assignment in the App.
 
 ## Update
 

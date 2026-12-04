@@ -25,13 +25,13 @@
 
 ## 执行 Agent 任务
 
-在 EchoAlly App 的「设置 → 帮助与支持 → Agent 任务」输入提示词创建任务。使用支持原生 MCP OAuth 的宿主，授权 `agent_tasks:execute` 后，对 Agent 说「执行下一条 EchoAlly Agent 任务」。完成后的 Markdown 结果保存在原任务详情。
+在 EchoAlly App 的「设置 → 帮助与支持 → Agent 任务」创建任务。可在「执行 Agent」中选择已授权的宿主连接，例如 Codex、WorkBuddy、TRAE 或 Claude Code，也可保留「任意已授权 Agent」。宿主须通过原生 MCP OAuth 获得任务权限才会出现。
 
-要让宿主定时拉取，先在 App 为要自动执行的任务打开「允许定时领取」，再为宿主创建独立的 OAuth 连接并授权 `agent_tasks:scheduled_execute`。让定时会话使用该连接并显式调用 EchoAlly Skill。测试阶段在宿主中配置**每 5 分钟**检查一次，定时指令可用：
+手动运行时授权 `agent_tasks:execute`，再对 Agent 说「执行下一条 EchoAlly Agent 任务」。定时运行时为任务打开「允许定时领取」，使用授权了 `agent_tasks:scheduled_execute` 的专用连接。测试阶段在宿主中配置**每 5 分钟**检查一次。每轮最多可领 5 条，分别回传 Markdown，手机端在对应的任务详情查看。
 
-> 使用 EchoAlly Skill 执行一条定时 Agent 任务。通过定时连接调用定时领取工具，本轮只领取一次。收到空队列或忙碌回执就结束。执行完成后向原任务回传 Markdown，收到完成回执后再报告成功。
+> 使用 EchoAlly Skill 在定时连接上领取一批任务，领取数量以本宿主可并行执行的数量为准。收到空队列或忙碌回执就结束。执行完成后将 Markdown 分别回传到各自的任务和执行记录。
 
-在宿主设置频率或暂停计划。本地运行时需保持电脑及宿主在线。App 可以查看任务状态和结果。独立注册的定时 OAuth 连接可在 App 中单独撤销。
+在宿主设置频率或暂停计划。指定的宿主断开授权时，任务仍留在待领取列表，可在 App 改派。
 
 ## 检查更新
 
@@ -47,7 +47,7 @@
 
 在仓库根目录执行 `git archive --format=zip --prefix=echoally/ HEAD:skills/echoally -o echoally.zip`，即可生成上述 ZIP。支持本地目录的客户端也可直接导入完整的 `skills/echoally`。
 
-对于支持执行 Python 3 的本地桌面技能，在宿主的私密环境变量或凭据管理器内配置 `ECHOALLY_API_KEY`，再启动新任务。此密钥拥有本账号的全部工具权限。其他部署使用 `ECHOALLY_MCP_URL` 指定 App 显示的 HTTPS 地址。在已安装的技能目录执行 `python3 scripts/echoally.py list` 验证连接。Codex 原生 MCP 也支持通过环境变量获取密钥，使用 `codex mcp add echoally --url https://dev.ichunzhen.cn/mcp --bearer-token-env-var ECHOALLY_API_KEY` 配置。
+对于支持执行 Python 3 的本地桌面技能，在宿主的私密环境变量或凭据管理器内配置 `ECHOALLY_API_KEY`，再启动新任务。App 密钥可使用常规数据工具。Agent 任务工具需要通过原生 MCP OAuth 连接单独授权。其他部署使用 `ECHOALLY_MCP_URL` 指定 App 显示的 HTTPS 地址。在已安装的技能目录执行 `python3 scripts/echoally.py list` 验证连接。Codex 原生 MCP 也支持通过环境变量获取密钥，使用 `codex mcp add echoally --url https://dev.ichunzhen.cn/mcp --bearer-token-env-var ECHOALLY_API_KEY` 配置。
 
 待办支持执行时段和独立截止时间。浏览器 OAuth 用户需要另行授予 `records:write` 才能编辑现有记录正文。
 

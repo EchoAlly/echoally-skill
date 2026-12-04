@@ -25,13 +25,13 @@ For a GitHub-capable desktop assistant, a single installation request is suffici
 
 ## Run Agent tasks
 
-Create a task in EchoAlly → Settings → Help & Support → Agent tasks. In an interactive host with native OAuth MCP, tell it: “Run the next EchoAlly Agent task.” Authorize `agent_tasks:execute` for this connection. EchoAlly stores the Markdown result under the original task.
+Create a task in EchoAlly → Settings → Help & Support → Agent tasks. Select an authorized host under Executing agent, or leave it available to any authorized host. A host appears after you grant it task access over native MCP OAuth.
 
-To run on a schedule, allow scheduled pickup on individual tasks in EchoAlly and create a separate host OAuth connection with `agent_tasks:scheduled_execute`. Make this connection available to the scheduled run and select the EchoAlly skill explicitly. In a test environment, set the host cadence to every **5 minutes**. Use the following workflow as the host's scheduled prompt:
+For an interactive run, authorize `agent_tasks:execute` and say “Run the next EchoAlly Agent task.” For scheduled runs, enable scheduled pickup on the task and use a separate host OAuth connection with `agent_tasks:scheduled_execute`. In the test environment, set the host cadence to every **5 minutes**. A scheduled run can claim up to five tasks and returns each Markdown result separately.
 
-> Use the EchoAlly skill to run one scheduled Agent task. Use the scheduling connection and call the scheduled claim tool once per run. Stop on an empty or busy response. Return the Markdown result to the claimed task and report success only after receiving the completion receipt.
+> Use the EchoAlly skill to claim a batch on the scheduled connection. Choose a batch size the host can execute in parallel. Stop when the scheduled queue is empty or busy. Submit each Markdown result to the task and attempt that produced it.
 
-Manage the schedule and pause it in the host. For local runs, keep the host and its computer running. The EchoAlly App lists tasks and results. The scheduled OAuth connection can be revoked separately from the manual connection when it has a distinct client registration.
+Pause the plan from the scheduled host. A task assigned to a disconnected host stays pending until that host is available or you change its assignment in the App.
 
 ## Update
 
@@ -47,7 +47,7 @@ Keep your MCP configuration when updating the skill. When publishing, update `sk
 
 From the repository root, run `git archive --format=zip --prefix=echoally/ HEAD:skills/echoally -o echoally.zip` and import that ZIP where the host supports local skill packages. It includes the optional Python 3 runner for desktop hosts with command execution. It can also be installed by copying the entire `skills/echoally` directory into the host's skill directory.
 
-For the runner, configure `ECHOALLY_API_KEY` privately in the host's environment or secret manager before starting a task. A key grants all tools for its owner. For another deployment, set `ECHOALLY_MCP_URL` to the HTTPS URL displayed by that App. The runner never follows redirects. From the installed skill folder run `python3 scripts/echoally.py list` to verify the connection. In a native Codex setup you can select key authentication directly with `codex mcp add echoally --url https://dev.ichunzhen.cn/mcp --bearer-token-env-var ECHOALLY_API_KEY`.
+For the runner, configure `ECHOALLY_API_KEY` privately in the host's environment or secret manager before starting a task. An App key grants the standard data tools. Agent task tools require a native MCP OAuth connection with the corresponding task scope. For another deployment, set `ECHOALLY_MCP_URL` to the HTTPS URL displayed by that App. The runner never follows redirects. From the installed skill folder run `python3 scripts/echoally.py list` to verify the connection. In a native Codex setup you can select key authentication directly with `codex mcp add echoally --url https://dev.ichunzhen.cn/mcp --bearer-token-env-var ECHOALLY_API_KEY`.
 
 Tasks support a scheduled start and end as well as an independent deadline. Editing existing record Markdown over OAuth requires the separate `records:write` permission.
 

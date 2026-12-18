@@ -33,15 +33,21 @@ For an interactive run, authorize `agent_tasks:execute` and say “Run the next 
 
 When an action needs confirmation, open the task in the App and approve or reject the specific action. The same Agent picks up the original task again and returns the result there. Pause the plan from the scheduled host. A task assigned to a disconnected host stays pending until that host is available or you change its assignment in the App.
 
+### Return a file
+
+In a compatible App, allow file return for the task and specify the deliverables, for example “Return the finished report as a PDF and include a one-paragraph summary.” For scheduled batches, return only the requested outputs to their own tasks. In both modes, check the attachment receipt in the task detail or open the product in AI workspace.
+
+This needs native OAuth, server file tools, and a host that can handle private file uploads. On a Python host using the optional helper, configure `ECHOALLY_MCP_URL` independently to the same trusted HTTPS endpoint as the OAuth connection. The helper computes the selected file's metadata and uploads only to the matching deployment using a single-file ticket. It never needs your App key. See [the delivery workflow](skills/echoally/SKILL.md#deliver-files-for-one-attempt). Supported types and limits come from each individual claim. Older services still accept Markdown. A host lacking upload support reports an interruption for a required file.
+
 ## Update
 
-Ask your agent “Check for EchoAlly Skill updates.” The check compares the installed `VERSION` with the public version on `main`. It needs no EchoAlly credentials. In Python-enabled hosts you can also run `python3 scripts/check_update.py` from the installed skill folder.
+Ask your agent to check for EchoAlly Skill updates. Local Python hosts can check the [latest stable release](https://github.com/EchoAlly/echoally-skill/releases/latest) once per day during foreground use. Ask your agent to skip automatic checks to opt out. A check never installs files or claims work.
 
-- **Claude Code plugin** — Run `claude plugin update echoally@echoally-skills`.
-- **Local skill** — Download the latest `skills/echoally` folder from this repository and replace the installed copy.
-- **ZIP import** — Rebuild the ZIP from the latest `main` using the command below and import it again.
+- **Local folder** — Ask the agent to check and update EchoAlly Skill, preserve its connection and verify file tools. Starting in 0.5.0, run `python3 scripts/check_update.py` in the skill folder to check. After approval run `python3 scripts/check_update.py --install X.Y.Z` with the exact latest release. The updater verifies the GitHub SHA-256 and package, backs up the old installation outside the skills folder and restores it if activation fails. Use `--rollback X.Y.Z` to restore a saved version.
+- **First upgrade from 0.4.0 or ZIP import** — Download `echoally-skill-vX.Y.Z.zip` and its `.sha256` file from Releases. Verify with `shasum -a 256 -c FILENAME.sha256`. Back up and replace the full `echoally` folder or reimport the ZIP.
+- **Claude Code marketplace** — Run `claude plugin update echoally@echoally-skills`.
 
-Keep your MCP configuration when updating the skill. When publishing, update `skills/echoally/VERSION` and the Claude Code plugin version together.
+Reopen the session, keep existing MCP settings, grants and schedules, and verify the version and native OAuth tools. Optionally pipe the MCP tools/list result into `python3 scripts/check_update.py --tools` using tool names and input schemas only. Advertised tools still require a capable host and per-task consent.
 
 ## Local skill package and private key configuration
 

@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from pathlib import Path
 import ssl
 import sys
 from urllib.error import HTTPError, URLError
@@ -67,7 +68,7 @@ class Client:
         server = self.post("initialize", {
             "protocolVersion": PROTOCOL_VERSIONS[0],
             "capabilities": {},
-            "clientInfo": {"name": "echoally-skill", "version": "0.1.0"},
+            "clientInfo": {"name": "echoally-skill", "version": (Path(__file__).resolve().parents[1] / "VERSION").read_text(encoding="ascii").strip()},
         }, 1)
         version = server.get("protocolVersion")
         if version not in PROTOCOL_VERSIONS:

@@ -19,6 +19,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
+    def do_PUT(self):
+        payload = self.rfile.read(int(self.headers["Content-Length"]))
+        self.server.messages.append((self.path, payload, dict(self.headers)))
+        self.send_response(307 if self.server.redirect else 202)
+        self.send_header("Location", self.server.endpoint)
+        self.end_headers()
+
     def do_POST(self):
         rpc = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.messages.append((rpc, dict(self.headers)))
@@ -71,13 +78,58 @@ class ClientIntegration(unittest.TestCase):
 
     def setUp(self):
         self.server.messages = []
+        self.server.redirect = False
 
-    def invoke(self, *args, stdin="", key="dummy-key", endpoint=None):
+    def invoke(self, *args, stdin="", key="dummy-key", endpoint=None, script=SCRIPT):
         env = dict(os.environ, SSL_CERT_FILE=str(self.ca), ECHOALLY_API_KEY=key,
                    ECHOALLY_MCP_URL=endpoint or self.server.endpoint, NO_PROXY="127.0.0.1",
                    no_proxy="127.0.0.1")
-        return subprocess.run([sys.executable, str(SCRIPT), *args], input=stdin, env=env,
+        return subprocess.run([sys.executable, str(script), *args], input=stdin, env=env,
                               capture_output=True, text=True, timeout=5)
+
+    def test_file_ticket_is_scoped_to_one_host_id_and_content(self):
+        helper = SCRIPT.with_name("task_file.py")
+        path = Path(self.temp.name) / "report.pdf"
+        path.write_bytes(b"%PDF-test")
+        metadata = json.loads(self.invoke("inspect", str(path), script=helper).stdout)
+        self.assertEqual(metadata["size_bytes"], len(path.read_bytes()))
+        self.assertEqual(metadata["mime_type"], "application/pdf")
+        self.assertEqual(self.server.messages, [])
+        upload_id = "1865370b-f6ff-41c9-ac9d-93ede02b8b12"
+        target = "/api/agent-uploads/" + upload_id
+        url = self.server.endpoint.replace("/mcp", target)
+        token = "private-ticket-abcdefghijklmnopqrstuvwxyz"
+        ticket = {"upload_id": upload_id, "upload_token": token, "upload_url": url}
+
+        def put(destination=url):
+            data = {"metadata": metadata, "ticket": dict(ticket, upload_url=destination)}
+            run = self.invoke("put", str(path), script=helper, stdin=json.dumps(data))
+            self.assertNotIn(token, run.stdout + run.stderr)
+            self.assertNotIn("dummy-key", run.stdout + run.stderr)
+            return run
+
+        for bad in (url.replace("https:", "http:"), url.replace("127.0.0.1", "localhost"),
+                    url + "?query", url + "/extra", url + "#fragment", url.replace(upload_id, "other")):
+            self.assertNotEqual(put(bad).returncode, 0)
+        path.write_bytes(b"%PDF-edit")
+        self.assertNotEqual(put().returncode, 0)
+        self.assertEqual(self.server.messages, [])
+        path.write_bytes(b"%PDF-test")
+        response = put()
+        self.assertEqual(response.returncode, 0, response.stderr)
+        self.assertEqual(json.loads(response.stdout), {"upload_id": upload_id, "accepted": True})
+        route, payload, headers = self.server.messages[0]
+        self.assertEqual((route, payload), (target, path.read_bytes()))
+        self.assertEqual(headers["Authorization"], "Bearer " + token)
+        self.server.redirect = True
+        self.assertNotEqual(put().returncode, 0)
+        self.assertEqual(len(self.server.messages), 2)
+
+    def test_plugin_and_skill_versions(self):
+        plugin = SCRIPT.parents[3] / ".claude-plugin"
+        version = (SCRIPT.parents[1] / "VERSION").read_text().strip()
+        self.assertEqual(json.loads((plugin / "plugin.json").read_text())["version"], version)
+        self.assertEqual(json.loads((plugin / "marketplace.json").read_text())["plugins"][0]["version"], version)
 
     def test_handshake_and_discovery(self):
         run = self.invoke("list")

@@ -33,6 +33,12 @@ For an interactive run, authorize `agent_tasks:execute` and say “Run the next 
 
 When an action needs confirmation, open the task in the App and approve or reject the specific action. The same Agent picks up the original task again and returns the result there. Pause the plan from the scheduled host. A task assigned to a disconnected host stays pending until that host is available or you change its assignment in the App.
 
+### Return a file
+
+In a compatible App, allow file return for the task and specify the deliverables, for example “Return the finished report as a PDF and include a one-paragraph summary.” For scheduled batches, return only the requested outputs to their own tasks. In both modes, check the attachment receipt in the task detail or open the product in AI workspace.
+
+This needs native OAuth, server file tools, and a host that can handle private file uploads. On a Python host using the optional helper, configure `ECHOALLY_MCP_URL` independently to the same trusted HTTPS endpoint as the OAuth connection. The helper computes the selected file's metadata and uploads only to the matching deployment using a single-file ticket. It never needs your App key. See [the delivery workflow](skills/echoally/SKILL.md#deliver-files-for-one-attempt). Supported types and limits come from each individual claim. Older services still accept Markdown. A host lacking upload support reports an interruption for a required file.
+
 ## Update
 
 Ask your agent “Check for EchoAlly Skill updates.” The check compares the installed `VERSION` with the public version on `main`. It needs no EchoAlly credentials. In Python-enabled hosts you can also run `python3 scripts/check_update.py` from the installed skill folder.

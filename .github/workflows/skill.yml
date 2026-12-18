@@ -1,0 +1,45 @@
+name: EchoAlly Skill
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Package verified main revision
+        run: |
+          set -euo pipefail
+          tag="v$(cat skills/echoally/VERSION)"
+          [[ "$tag" = "$GITHUB_REF_NAME" ]]
+          git merge-base --is-ancestor HEAD origin/main
+          zip="echoally-skill-$tag.zip"
+          git archive --format=zip --prefix=echoally/ -o "$zip" HEAD:skills/echoally
+          sha256sum "$zip" > "$zip.sha256"
+          unzip -t "$zip"
+      - name: Publish the Skill and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="echoally-skill-$GITHUB_REF_NAME.zip"
+          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" --verify-tag \
+            --title "EchoAlly Skill $GITHUB_REF_NAME" --notes-file "releases/$GITHUB_REF_NAME.md"

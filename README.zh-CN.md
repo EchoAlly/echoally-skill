@@ -41,13 +41,13 @@
 
 ## 检查更新
 
-对 Agent 说「检查 EchoAlly Skill 更新」。它会比较本地 `VERSION` 和 GitHub `main` 上的公开版本号，检查时无需 EchoAlly 密钥。支持 Python 的客户端也可以在已安装的 Skill 目录执行 `python3 scripts/check_update.py`。
+对 Agent 说「检查 EchoAlly Skill 更新」。支持本地 Python 的 Agent 在前台使用时可每天检查一次 [最新正式版](https://github.com/EchoAlly/echoally-skill/releases/latest)。检查只读取公开版本信息，不安装文件，不领取任务。可要求 Agent 跳过自动检查。
 
+- **本地目录** — 对 Agent 说「检查并更新 EchoAlly Skill，保留授权，更新后检查文件回传能力」。从 0.5.0 起，在 Skill 目录运行 `python3 scripts/check_update.py` 可检查更新。确认后用 `python3 scripts/check_update.py --install X.Y.Z` 指定最新正式版号。安装器校验 GitHub 的 SHA-256 和包内容，在技能目录之外保留旧版，替换后校验失败会恢复。可用 `--rollback X.Y.Z` 恢复已备份版本。
+- **首次从 0.4.0 升级或 ZIP 导入** — 下载 Release 中的 `echoally-skill-vX.Y.Z.zip` 和同名 `.sha256` 文件，用 `shasum -a 256 -c 文件名.sha256` 校验。备份旧目录后替换整个 `echoally` 文件夹，或在 Agent 中重新导入 ZIP。
 - **Claude Code 插件** — 执行 `claude plugin update echoally@echoally-skills`。
-- **本地 Skill** — 从本仓库下载最新版的完整 `skills/echoally` 目录，替换旧版。
-- **ZIP 导入** — 使用下方命令从最新的 `main` 重新打包并导入。
 
-更新 Skill 时保留现有 MCP 配置。发布新版时同步更新 `skills/echoally/VERSION` 和 Claude Code 插件版本。
+更新后重新打开会话，检查版本和当前 OAuth 连接的工具列表，保留原 MCP 配置、授权及定时任务。可把 MCP `tools/list` 的 result 对象通过标准输入传给 `python3 scripts/check_update.py --tools`。只传工具名称和输入结构，不传凭据。工具可见只说明服务器提供此能力，交付仍需要宿主支持安全上传和任务明确允许。
 
 ## 本地技能包和密钥
 

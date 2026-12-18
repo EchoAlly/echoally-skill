@@ -41,13 +41,13 @@ This needs native OAuth, server file tools, and a host that can handle private f
 
 ## Update
 
-Ask your agent “Check for EchoAlly Skill updates.” The check compares the installed `VERSION` with the public version on `main`. It needs no EchoAlly credentials. In Python-enabled hosts you can also run `python3 scripts/check_update.py` from the installed skill folder.
+Ask your agent to check for EchoAlly Skill updates. Local Python hosts can check the [latest stable release](https://github.com/EchoAlly/echoally-skill/releases/latest) once per day during foreground use. Ask your agent to skip automatic checks to opt out. A check never installs files or claims work.
 
-- **Claude Code plugin** — Run `claude plugin update echoally@echoally-skills`.
-- **Local skill** — Download the latest `skills/echoally` folder from this repository and replace the installed copy.
-- **ZIP import** — Rebuild the ZIP from the latest `main` using the command below and import it again.
+- **Local folder** — Ask the agent to check and update EchoAlly Skill, preserve its connection and verify file tools. Starting in 0.5.0, run `python3 scripts/check_update.py` in the skill folder to check. After approval run `python3 scripts/check_update.py --install X.Y.Z` with the exact latest release. The updater verifies the GitHub SHA-256 and package, backs up the old installation outside the skills folder and restores it if activation fails. Use `--rollback X.Y.Z` to restore a saved version.
+- **First upgrade from 0.4.0 or ZIP import** — Download `echoally-skill-vX.Y.Z.zip` and its `.sha256` file from Releases. Verify with `shasum -a 256 -c FILENAME.sha256`. Back up and replace the full `echoally` folder or reimport the ZIP.
+- **Claude Code marketplace** — Run `claude plugin update echoally@echoally-skills`.
 
-Keep your MCP configuration when updating the skill. When publishing, update `skills/echoally/VERSION` and the Claude Code plugin version together.
+Reopen the session, keep existing MCP settings, grants and schedules, and verify the version and native OAuth tools. Optionally pipe the MCP tools/list result into `python3 scripts/check_update.py --tools` using tool names and input schemas only. Advertised tools still require a capable host and per-task consent.
 
 ## Local skill package and private key configuration
 
